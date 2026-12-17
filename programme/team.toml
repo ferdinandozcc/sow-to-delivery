@@ -44,9 +44,9 @@ capacity_days_per_week = 5
 
 [[commitment]]
 role = "integration"
-programme = "Another client's go-live"
+programme = "An internal platform upgrade"
 from_week = 8
 to_week = 10
 days_per_week = 8
 released_in_week = 8
-released_note = "Its programme manager agreed to move the go-live support to week 12"
+released_note = "The platform team agreed to move its upgrade window to week 12"

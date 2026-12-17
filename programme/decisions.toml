@@ -1,5 +1,14 @@
 # Decisions on change requests, by the people who may take them.
-# Each one carries the fingerprint of the figures it was taken on. Written by `python -m delivery decide`.
+# Each one carries the fingerprint of what it was taken on. Written by `python -m delivery decide`.
+
+[[decision]]
+change = "CR-1"
+week = 5
+role = "account_manager"
+by = "Tomás Vidal, account manager, Tallis"
+decision = "approve"
+fingerprint = "b6817905d259"
+note = "The payment dates for M3 to M6 move by one week. Finance has been told"
 
 [[decision]]
 change = "CR-1"
@@ -7,8 +16,17 @@ week = 6
 role = "steering_committee"
 by = "Steering committee, chaired by Ingrid Solberg of Halden"
 decision = "approve"
-fingerprint = "07cc02839355"
+fingerprint = "b6817905d259"
 note = "Relief agreed under assumption A1. Halden asks that the second lost week be recovered"
+
+[[decision]]
+change = "CR-2"
+week = 6
+role = "delivery_director"
+by = "Marta Keane, delivery director, Tallis"
+decision = "approve"
+fingerprint = "3629ed402063"
+note = "The configuration analysts have room for it in weeks 11 and 12"
 
 [[decision]]
 change = "CR-2"
@@ -16,7 +34,7 @@ week = 7
 role = "account_manager"
 by = "Tomás Vidal, account manager, Tallis"
 decision = "approve"
-fingerprint = "c6f437110f01"
+fingerprint = "3629ed402063"
 note = "Quote issued to Halden at the contract's change rate"
 
 [[decision]]
@@ -25,7 +43,7 @@ week = 9
 role = "steering_committee"
 by = "Steering committee, chaired by Ingrid Solberg of Halden"
 decision = "approve"
-fingerprint = "c6f437110f01"
+fingerprint = "3629ed402063"
 note = "Halden accepts the fee. Work may start once the ERP integration is done"
 
 [[decision]]
@@ -34,8 +52,17 @@ week = 8
 role = "delivery_director"
 by = "Marta Keane, delivery director, Tallis"
 decision = "approve"
-fingerprint = "bfd214aec70d"
+fingerprint = "320eacb1f5c1"
 note = "Absorb it. Our estimate missed the settlement files. Recover what we can elsewhere and report weekly"
+
+[[decision]]
+change = "CR-4"
+week = 10
+role = "delivery_director"
+by = "Marta Keane, delivery director, Tallis"
+decision = "approve"
+fingerprint = "697f19b20acf"
+note = "We can do it, with three more weeks before go-live and not less"
 
 [[decision]]
 change = "CR-4"
@@ -43,8 +70,8 @@ week = 10
 role = "account_manager"
 by = "Tomás Vidal, account manager, Tallis"
 decision = "approve"
-fingerprint = "74d24850d57d"
-note = "Quote issued to Halden at the contract's change rate"
+fingerprint = "697f19b20acf"
+note = "Quote issued to Halden, with the bank's and Veritrace's set-up fees passed through at cost"
 
 [[decision]]
 change = "CR-4"
@@ -52,5 +79,5 @@ week = 11
 role = "steering_committee"
 by = "Steering committee, chaired by Ingrid Solberg of Halden"
 decision = "defer"
-fingerprint = "74d24850d57d"
+fingerprint = "697f19b20acf"
 note = "Deferred to a second phase after go-live. Three more weeks before go-live was not acceptable to Halden"

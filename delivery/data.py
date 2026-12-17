@@ -38,6 +38,8 @@ class Programme:
     decisions: list
     log: dict
     team: dict
+    risks: list
+    surprises: list
     last_week: int = field(default=0)
 
     def workstream_name(self, ws_id):
@@ -54,7 +56,7 @@ def load(root=ROOT):
     sow = _toml(root / "contract" / "sow.toml")
     rules = _toml(root / "contract" / "authority.toml")
     timesheets = [
-        {"week": int(r["week"]), "workstream": r["workstream"], "days": float(r["days"])}
+        {"week": int(r["week"]), "workstream": r["workstream"], "days": float(r["days"]), "change": r["change"] or None}
         for r in _csv(root / "programme" / "timesheets.csv")
     ]
     estimates = [
@@ -68,6 +70,7 @@ def load(root=ROOT):
     ]
     decisions_path = root / "programme" / "decisions.toml"
     decisions = _toml(decisions_path).get("decision", []) if decisions_path.exists() else []
+    risks = _toml(root / "programme" / "risks.toml")
     return Programme(
         contract=sow["contract"],
         parties=sow["party"],
@@ -87,5 +90,7 @@ def load(root=ROOT):
         decisions=decisions,
         log=_toml(root / "programme" / "log.toml"),
         team=_toml(root / "programme" / "team.toml"),
+        risks=risks.get("risk", []),
+        surprises=risks.get("surprise", []),
         last_week=max(r["week"] for r in timesheets),
     )

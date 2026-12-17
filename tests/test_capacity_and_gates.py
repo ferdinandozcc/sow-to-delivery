@@ -15,6 +15,15 @@ def test_days_promised_elsewhere_count_until_they_are_released(p):
     assert [c["elsewhere"] for c in role["weeks"] if c["week"] in (8, 9, 10)] == [0, 0, 0]
 
 
+def test_work_left_after_a_tasks_last_week_lands_in_the_week_after(p):
+    for t in p.tasks:
+        if t["id"] == "T16":
+            t["added_week"] = 99
+    role = next(r for r in capacity.by_role(p, 11) if r["id"] == "integration")
+    week12 = next(c for c in role["weeks"] if c["week"] == 12)
+    assert week12["this_programme"] == 12 and not week12["past"]
+
+
 def test_a_gate_stays_shut_while_a_change_waits_for_a_decision(p):
     gates = {g["id"]: g for g in status.snapshot(p, 10)["gates"]}
     assert not gates["G2"]["passed"]

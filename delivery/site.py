@@ -14,10 +14,11 @@ START_WEEK = 8
 # tab, title of the step, what to point at, week to show
 STEPS = [
     ("contract", "Read the contract as a plan", ".trace", 3),
+    ("week", "Week 3, the risks on the register", ".risks", 3),
     ("week", "Week 5, the client is late", ".milestones", 5),
     ("changes", "Who may decide a change", ".register", 6),
+    ("capacity", "Week 7, a shortage one week ahead", ".heat-wrap", 7),
     ("week", "Week 8, margin under the floor", ".margin", 8),
-    ("capacity", "See the shortage a week early", ".heat-wrap", 7),
     ("packs", "Two packs from one set of facts", ".packs", 8),
     ("week", "How it ended", ".cards", 16),
     ("learned", "Which forecast warned in time", ".compare", None),
@@ -165,10 +166,11 @@ def _milestones(s):
     return f'<table class="milestones"><tr><th>Milestone</th><th class="n">Agreed</th><th class="n">Forecast</th><th>Status</th></tr>{rows}</table>'
 
 
-def _gantt(s):
-    weeks = list(range(1, 18))
+def _gantt(s, columns):
+    weeks = list(range(1, columns + 1))
+    grid = f'style="grid-template-columns:260px repeat({columns},1fr)"'
     head = (
-        '<div class="row"><div class="lab"></div>'
+        f'<div class="row" {grid}><div class="lab"></div>'
         + "".join(f'<div class="hd{" now" if w == s["week"] else ""}">{w}</div>' for w in weeks)
         + "</div>"
     )
@@ -180,15 +182,51 @@ def _gantt(s):
             cls = "bar done" if t["finish"] < s["week"] else "bar"
             bar = f'<div class="{cls}" style="width:100%"></div>' if inside else ""
             cells += f'<div class="cell{" now" if w == s["week"] else ""}">{bar}</div>'
-        rows += f'<div class="row"><div class="lab" title="{h(t["name"])}"><b>{t["id"]}</b> {h(t["name"])}</div>{cells}</div>'
+        rows += f'<div class="row" {grid}><div class="lab" title="{h(t["name"])}"><b>{t["id"]}</b> {h(t["name"])}</div>{cells}</div>'
     for x in s["trace"]["held"]:
-        if x["task"] not in {t["id"] for t in s["tasks"]}:
-            cells = "".join(f'<div class="cell{" now" if w == s["week"] else ""}"></div>' for w in weeks)
-            rows += (
-                f'<div class="row"><div class="lab"><span class="tag held">on hold</span><b>{x["task"]}</b> {h(x["name"])}</div>'
-                f"{cells}</div>"
-            )
+        cells = "".join(f'<div class="cell{" now" if w == s["week"] else ""}"></div>' for w in weeks)
+        rows += (
+            f'<div class="row" {grid}><div class="lab"><span class="tag held">on hold</span><b>{x["task"]}</b> {h(x["name"])}</div>'
+            f"{cells}</div>"
+        )
     return f'<div class="scroll"><div class="gantt">{head}{rows}</div></div>'
+
+
+def _risks(s):
+    r, m = s["risks"], s["margin"]
+    chip = {"open": rag("amber", "Open"), "happened": rag("red", "Happened"), "closed": rag("green", "Closed")}
+    rows = ""
+    for x in r["risks"]:
+        cost = ", ".join(
+            part
+            for part in (
+                f"{days(x['impact_days'])} days" if x["impact_days"] else "",
+                f"{x['impact_weeks']} week{'s' if x['impact_weeks'] > 1 else ''}" if x["impact_weeks"] else "",
+            )
+            if part
+        )
+        outcome = f"<small>{h(x['outcome'])}</small>" if x["outcome"] else ""
+        rows += (
+            f"<tr><td><b>{x['id']}</b> {h(x['text'])}<small>Raised week {x['raised_week']}. Owner, {h(x['owner'])}</small></td>"
+            f'<td class="n">{x["probability_pct"]}%</td><td class="n">{cost}</td><td>{h(x["mitigation"])}</td><td>{chip[x["status"]]}{outcome}</td></tr>'
+        )
+    if not rows:
+        rows = '<tr><td colspan="5">Nothing on the register yet.</td></tr>'
+    if m["headroom_days"] >= 0:
+        room = f"The margin can lose {days(m['headroom_days'])} more days before it reaches the floor."
+    else:
+        room = f"The margin is already {days(-m['headroom_days'])} days of work under the floor."
+    surprises = "".join(f"<li>Week {x['week']}. {h(x['text'])}, {days(x['days'])} days. {h(x['lesson'])}.</li>" for x in r["surprises"])
+    surprise_box = (
+        f'<div class="rule red"><b>Not on the register when it happened.</b><ul style="margin:4px 0 0">{surprises}</ul></div>'
+        if surprises
+        else ""
+    )
+    return f"""
+<div class="risks"><div class="rule"><b>{r["open_count"]} open.</b> If they all happened they would cost {days(r["worst_case_days"])} days.
+Weighted by how likely each one is, {days(r["exposure_days"])} days. {room} This contract was sold with no separate contingency, so that room is the only buffer.</div>
+<div class="scroll"><table><tr><th>Risk</th><th class="n">How likely</th><th class="n">What it would cost</th><th>What was done before</th><th>Status</th></tr>{rows}</table></div>
+{surprise_box}</div>"""
 
 
 def _effort(s):
@@ -213,10 +251,10 @@ def _effort(s):
     )
 
 
-def _margin_chart(p, s):
+def _margin_chart(p, s, bounds):
     width, height, left, right, top, bottom = 640, 230, 44, 120, 14, 28
-    lo, hi = 24.0, 34.0
-    last = s["last_week"]
+    lo, hi = bounds
+    last = max(s["last_week"], 2)
 
     def x(w):
         return left + (w - 1) * (width - left - right) / (last - 1)
@@ -229,10 +267,11 @@ def _margin_chart(p, s):
     grid = "".join(
         f'<line x1="{left}" x2="{width - right}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="#D6DFDC"/>'
         f'<text x="{left - 6}" y="{y(v) + 4:.1f}" text-anchor="end" font-size="11" fill="#55676A">{v:.0f}%</text>'
-        for v in (24, 26, 28, 30, 32, 34)
+        for v in range(lo, hi + 1, 2)
     )
     ticks = "".join(
-        f'<text x="{x(w):.1f}" y="{height - 8}" text-anchor="middle" font-size="11" fill="#55676A">{w}</text>' for w in range(1, last + 1)
+        f'<text x="{x(w):.1f}" y="{height - 8}" text-anchor="middle" font-size="11" fill="#55676A">{w}</text>'
+        for w in range(1, s["last_week"] + 1)
     )
     hist = s["margin_history"]
 
@@ -240,7 +279,7 @@ def _margin_chart(p, s):
         pts = " ".join(f"{x(r['week']):.1f},{y(r[key]):.1f}" for r in hist)
         dots = "".join(
             f'<circle cx="{x(r["week"]):.1f}" cy="{y(r[key]):.1f}" r="4" fill="{stroke}" stroke="#fff" stroke-width="2">'
-            f"<title>Week {r['week']}: {pct(r[key])}</title></circle>"
+            f"<title>Week {r['week']}, {pct(r[key])}</title></circle>"
             for r in hist
         )
         return f'<polyline points="{pts}" fill="none" stroke="{stroke}" stroke-width="2" stroke-linejoin="round" {dash}/>{dots}'
@@ -260,7 +299,19 @@ def _margin_chart(p, s):
 <span><i class="floor"></i>Floor, below it the delivery director decides</span><span><i class="sold"></i>Margin as sold</span></div>"""
 
 
-def week_panel(p):
+def chart_bounds(p, snaps):
+    """An axis in whole even percentages that holds every forecast, the floor and the margin as sold."""
+    values = [r[k] for s in snaps for r in s["margin_history"] for k in (money.RE_ESTIMATE, money.PLAN_HOLDS)]
+    values += [p.thresholds["margin_floor_pct"], money.sold_margin(p)["margin_pct"]]
+    lo = int(min(values) - 1) // 2 * 2
+    hi = (int(max(values) + 1) + 2) // 2 * 2
+    return lo, hi
+
+
+def week_panel(p, snaps):
+    columns = max([s["last_week"] for s in snaps] + [t["finish"] for s in snaps for t in s["tasks"]]) + 1
+    bounds = chart_bounds(p, snaps)
+
     def panel(s):
         m, inv = s["margin"], s["invoicing"]
         nxt = s["next_milestone"]
@@ -294,12 +345,13 @@ def week_panel(p):
 {floor}
 <div class="two">
   <div class="box"><h3>Decisions waiting</h3><ul>{needs}</ul></div>
-  <div class="box"><h3>What I did about it</h3><ul>{acts}</ul></div>
+  <div class="box"><h3>Actions taken by the programme manager</h3><ul>{acts}</ul></div>
 </div>
 <h3>Milestones</h3>{_milestones(s)}
-<h3>The plan, as it stands this week</h3>{_gantt(s)}
+<h3>Risks</h3>{_risks(s)}
+<h3>The plan, as it stands this week</h3>{_gantt(s, columns)}
 <h3>Effort against what was sold</h3>{_effort(s)}
-<h3>Margin at completion, as forecast each week</h3><div class="margin">{_margin_chart(p, s)}</div>
+<h3>Margin at completion, as forecast each week</h3><div class="margin">{_margin_chart(p, s, bounds)}</div>
 <h3>Delivery gates</h3>{_gates(s)}"""
 
     return panel
@@ -329,7 +381,7 @@ def changes_panel(p):
         rows = ""
         for c in s["changes"]:
             i = c["impact"]
-            said = {d["role"]: d for d in c["decisions"] if d["valid"]}
+            said = c["decided_by"]
             flow = ""
             for role in c["needs"]:
                 d = said.get(role)
@@ -351,7 +403,7 @@ def changes_panel(p):
                 if i["milestone_weeks"]
                 else "No date moved"
             )
-            notes = "".join(f"<small>{h(p.roles[d['role']])}: {h(d.get('note', ''))}</small>" for d in c["decisions"] if d["valid"])
+            notes = "".join(f"<small>{h(p.roles[d['role']])}. {h(d.get('note', ''))}</small>" for d in c["decisions"] if d["valid"])
             rows += (
                 f"<tr><td><b>{c['id']}</b> {h(c['title'])}<small>Raised week {c['raised_week']}. {h(changes.ORIGINS[c['origin']])}, {c['basis']}</small>{notes}</td>"
                 f'<td class="n">{days(i["days"])}</td><td class="n">{fee}</td><td class="n">{"+" if i["margin_eur"] > 0 else "−"}{eur(abs(i["margin_eur"]))}</td>'
@@ -370,14 +422,14 @@ def changes_static(p):
     a = p.authority["programme_manager_max_days"]
     return f"""
 <h2>Change control</h2>
-<p class="lead">I raise the change and work out what it costs. I don't decide it, unless nothing contractual moves.
+<p class="lead">The programme manager raises the change and works out what it costs, and decides it only when nothing contractual moves.
 Who decides follows from three questions, and the code answers them the same way every time.</p>
-<div class="rule"><b>Does it carry a fee?</b> Then the account manager owns the offer and the steering committee accepts it. I make no commercial promise.<br>
-<b>Does it move a contract milestone?</b> Then the steering committee decides.<br>
-<b>Is it ours to absorb and bigger than {a} days?</b> Then the delivery director decides, because it comes out of the margin.<br>
-<b>None of those?</b> Then it is mine.</div>
-<p class="note">Each decision is stored with a fingerprint of the figures it was taken on. If someone edits the days, the fee or the dates
-afterwards, the decision stops counting and the change goes back to waiting. Hover a decision to see who took it and what they said.</p>"""
+<div class="rule"><b>Is it bigger than {a} days?</b> Then the delivery director says whether we can do it, or absorb it.<br>
+<b>Does it carry a fee or move a contract milestone?</b> Then the account manager owns the offer and the payment dates, and the steering committee accepts it.
+The programme manager makes no commercial promise.<br>
+<b>Neither?</b> Then it is the programme manager's.</div>
+<p class="note">Each decision is stored with a fingerprint of what it was taken on, which is the scope as described, who pays, the days, the fee and the dates.
+If someone edits any of those afterwards, the decision stops counting and the change goes back to waiting. Hover a decision to see who took it and what they said.</p>"""
 
 
 # ---------------------------------------------------------------- capacity
@@ -406,12 +458,12 @@ def capacity_panel(s):
             color = "#fff" if shade > 0.62 else "#142326"
             cls = ("over " if c["over"] else "") + ("" if c["past"] else "future")
             else_note = f", {days(c['elsewhere'])} days promised elsewhere" if c["elsewhere"] else ""
-            title = f"Week {c['week']}: {days(c['this_programme'])} days here{else_note}, capacity {days(c['capacity'])}"
+            title = f"Week {c['week']}, {days(c['this_programme'])} days here{else_note}, capacity {days(c['capacity'])}"
             cells += f'<td class="{cls}" style="background:{bg};color:{color}" title="{title}">{load:.0f}</td>'
         rows += f'<tr><td class="lab">{h(role["name"])}</td><td class="n">{days(role["capacity"])}</td>{cells}</tr>'
     if s["conflicts"]:
         items = "".join(
-            f"<li><b>{h(c['role'])}</b> are asked for more than they have in {pack._weeks(c['weeks'])}. "
+            f"<li><b>{h(c['role'])}</b> are asked for more than they have in {pack.weeks_phrase(c['weeks'])}. "
             f"Short by {days(c['short_days'])} days in total, {c['worst_pct']:.0f}% at the worst.</li>"
             for c in s["conflicts"]
         )
@@ -484,7 +536,7 @@ def learned(p):
     return f"""
 <h2>What I learned building this</h2>
 <p class="lead">The programme ended a week later than the contract said, on the date the steering committee had agreed, and at
-{pct(final["margin_pct"])} margin against {pct(sold["margin_pct"])} sold. Not a clean win. What matters is when the problem was
+{pct(final["margin_pct"])} margin against {pct(sold["margin_pct"])} sold. Not a clean win. The useful part is when the problem became
 visible and who decided what to do about it.</p>
 <h3>The first way I forecast margin would have warned too late</h3>
 <div class="scroll compare"><table><tr><th>How effort at completion is forecast</th><th class="n">First under {t["margin_watch_pct"]:.0f}%</th>
@@ -492,26 +544,29 @@ visible and who decided what to do about it.</p>
 <div class="two">
   <div class="box"><h3>What failed</h3><p>My first version took effort at completion as the days sold, or the days booked once they went past.
   On this data that never crossed the floor. Its first sign of trouble came in week {b}, when the money was already spent.</p>
-  <h3>What I learned</h3><p>Timesheets tell you what has happened. Only the person doing the work knows what is left. A forecast that
-  doesn't ask them is a report on the past.</p></div>
+  <h3>What I learned</h3><p>Timesheets record what has happened. The person doing the work is the one who knows what is left, so the forecast has to ask them every week.</p></div>
   <div class="box"><h3>What replaced it</h3><p>Each workstream lead gives days left to do every week, with a one-line reason. The forecast
   is booked plus left. Both methods are still computed, so the gap between them stays visible.</p>
   <h3>Measured effect</h3><p>The floor was crossed in week {a} on the new method, {b - a} weeks before the old one showed anything. That was
   early enough to take options to the delivery director. The forecast went from {pct(lowest)} at its lowest to {pct(final["margin_pct"])} at the end, {back:.1f} points back.</p></div>
 </div>
 <h3>What this repository does not do</h3>
-<ul><li>It doesn't write the contract or judge whether it was a good deal. It starts from a signed one.</li>
-<li>It forecasts effort from people's estimates. If the estimates are wrong it is wrong, only sooner and in the open.</li>
+<ul><li>It starts from a signed contract. Writing one, or judging whether it was a good deal, is outside it.</li>
+<li>It forecasts effort from people's estimates, so a wrong estimate gives a wrong forecast. The gain is that it shows a week after the estimate changes.</li>
+<li>One blended cost rate for every role, and one day rate for changes. A real rate card has a rate per role.</li>
+<li>Invoicing shows when an invoice may be raised. Payment terms, cash collected and revenue recognition are not modelled, and neither are penalties for delay.</li>
 <li>Capacity spreads the work left evenly over the weeks left. A real plan would ask each lead for a weekly profile.</li>
-<li>The status texts are written by templates. A language model could draft them through the same check on figures, and none is wired in here.</li>
+<li>The check on status texts reads each figure with its kind, so a percentage must be a percentage computed that week. It cannot tell whether two real figures were swapped.</li>
+<li>The status texts are written by templates. A language model could draft them through the same check, and none is wired in here.</li>
 <li>One programme and one client. Several at once would need a shared view of people across them, which is the next thing I'd build.</li></ul>
 <h3>Rules the code holds me to</h3>
 <ul><li>Fees, margin effects and who decides are computed from the contract's rates. Nobody types them. <code>delivery/changes.py</code></li>
-<li>A decision counts only for the figures it was taken on. <code>tests/test_changes.py</code></li>
+<li>A decision counts only for what it was taken on. <code>tests/test_changes.py</code></li>
 <li>The programme manager cannot approve a change with a fee or a moved milestone. <code>delivery/changes.py::route</code></li>
-<li>The client pack is built from an allowed list of fields. Cost and margin are not on it. <code>delivery/pack.py::client_facts</code></li>
-<li>No pack may quote a number the programme did not compute that week. <code>delivery/pack.py::ungrounded</code></li>
-<li>The thresholds and the authority limits sit in <code>contract/authority.toml</code>, apart from the data they judge.</li></ul>"""
+<li>Time booked to a change before its approval is flagged, whatever workstream it sits in. <code>delivery/plan.py::traceability</code></li>
+<li>The client pack is built from an allowed list of fields. Cost, margin and the changes we absorb are not on it. <code>delivery/pack.py::client_facts</code></li>
+<li>No pack may quote a figure the programme did not compute that week, as that kind of figure. <code>delivery/pack.py::ungrounded</code></li>
+<li>Nothing in the code writes to <code>contract/</code>, where the thresholds and the authority limits are kept. <code>tests/test_built_files.py</code></li></ul>"""
 
 
 # ---------------------------------------------------------------- page
@@ -542,7 +597,7 @@ def page(p):
 <section class="tab" id="contract">{contract_static(p)}{_per_week(snaps, contract_week)}</section>
 <section class="tab" id="week"><h2>The programme this week</h2>
 <p class="lead">Move the week at the top. Everything below is recomputed from the contract, the plan, the timesheets and what people reported up to that week.</p>
-{_per_week(snaps, week_panel(p))}</section>
+{_per_week(snaps, week_panel(p, snaps))}</section>
 <section class="tab" id="changes">{changes_static(p)}{_per_week(snaps, changes_panel(p))}</section>
 <section class="tab" id="capacity"><h2>Capacity</h2>
 <p class="lead">Whether the people needed are there in the weeks they are needed, counting what they are promised to elsewhere.</p>
@@ -555,7 +610,7 @@ Cost, margin and capacity stay inside. The client pack is built from a list of a
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From a signed contract to a delivered programme</title>
-<meta name="description" content="A fixed-fee implementation programme followed week by week: contract to plan, change control, effort and margin against what was sold.">
+<meta name="description" content="A fixed-fee implementation programme followed week by week, from contract to plan, change control, and effort and margin against what was sold.">
 <style>{css}</style></head><body>
 <header><div class="in"><div><h1>From a signed contract to a delivered programme</h1>
 <p>A fixed-fee implementation with a client and two partners, followed for {last} weeks. What was sold, what changed, who decided, and what it did to the dates and the margin.</p></div>

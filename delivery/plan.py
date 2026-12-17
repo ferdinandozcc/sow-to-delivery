@@ -8,13 +8,12 @@ follow from the tasks, their order and what the client and partners owe, as know
 from delivery import changes
 
 
-def state_week(p, change, week):
-    st = changes.state(p, change, week)
-    return st["decided_week"] if st and st["status"] == "approved" else None
-
-
 def traceability(p, week):
-    """Clause to tasks and tasks to clause. Work with no basis is listed, not hidden."""
+    """Clause to tasks and tasks to clause. Work with no basis is listed, not hidden.
+
+    Time booked to a change is recognised by the change id on the timesheet row. Time for a
+    change that somebody books without that id cannot be told apart from contract work.
+    """
     ok_changes = changes.approved_ids(p, week)
     clause_ids = {d["id"] for d in p.deliverables}
     rows = []
@@ -30,13 +29,14 @@ def traceability(p, week):
             continue
         if not [x for x in t["traces"] if x in clause_ids]:
             unauthorised.append({"task": t["id"], "name": t["name"], "claims": t["traces"]})
-    own = {w["id"] for w in p.workstreams}
     for change in p.changes:
-        ws = change["workstream"]
-        early = [r for r in p.timesheets if r["workstream"] == ws and r["week"] <= week and ws not in own]
-        decided = state_week(p, change, week)
-        if any(decided is None or r["week"] < decided for r in early):
-            unauthorised.append({"task": change["id"], "name": f"Time booked to {change['id']} before approval", "claims": []})
+        booked = [r for r in p.timesheets if r["change"] == change["id"] and r["week"] <= week]
+        ok_from = changes.approved_week(p, change, week)
+        early = [r for r in booked if ok_from is None or r["week"] < ok_from]
+        if early:
+            days = sum(r["days"] for r in early)
+            name = f"{days:g} days booked to {change['id']} before it was approved"
+            unauthorised.append({"task": change["id"], "name": name, "claims": []})
     return {
         "deliverables": rows,
         "uncovered": [r["id"] for r in rows if not r["covered"]],
@@ -50,6 +50,7 @@ def assumption_status(p, week):
     out = []
     for a in p.assumptions:
         reports = [r for r in p.log.get("assumption_report", []) if r["id"] == a["id"] and r["week"] <= week]
+        reports.sort(key=lambda r: r["week"])
         met = next((r for r in reports if r["status"] == "met"), None)
         if met:
             available, status = met["week"], "met"
@@ -72,7 +73,11 @@ def assumption_status(p, week):
 
 
 def schedule(p, week):
-    """Forward pass over the tasks, with what is known in this week."""
+    """Forward pass over the tasks, with what is known in this week.
+
+    A task tied to a change is planned only once the change is approved. A task added later
+    is planned from the week it was added.
+    """
     available = {a["id"]: a["available_week"] for a in assumption_status(p, week)}
     ok_changes = changes.approved_ids(p, week)
     duration = {t["id"]: t["weeks"] for t in p.tasks}
@@ -81,7 +86,12 @@ def schedule(p, week):
             duration[change["task"]] = change["weeks"]
     extra_governance = sum(c["milestone_weeks"] for c in changes.approved(p, week))
     finish, rows = {}, []
-    pending = [t for t in p.tasks if not t.get("change") or t["change"] in ok_changes]
+    pending = [t for t in p.tasks if (not t.get("change") or t["change"] in ok_changes) and t.get("added_week", 1) <= week]
+    planned = {t["id"] for t in pending}
+    for t in pending:
+        missing = [d for d in t.get("after", []) if d not in planned]
+        if missing:
+            raise ValueError(f"{t['id']} follows {', '.join(missing)}, which is not in the plan in week {week}")
     while pending:
         ready = [t for t in pending if all(d in finish for d in t.get("after", []))]
         if not ready:
@@ -112,7 +122,8 @@ def milestones(p, week):
     for m in p.milestones:
         agreed = m["week"] + shift[m["id"]]
         acc = accepted.get(m["id"])
-        forecast = acc["week"] if acc else max(x["finish"] for x in tasks if x.get("milestone") == m["id"])
+        planned = max((x["finish"] for x in tasks if x.get("milestone") == m["id"]), default=agreed)
+        forecast = acc["week"] if acc else planned
         late = forecast - agreed
         if late >= t["milestone_breach_weeks"]:
             rag = "red"

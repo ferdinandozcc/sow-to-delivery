@@ -5,14 +5,14 @@ id = "A1"
 week = 4
 status = "late"
 expected_week = 5
-note = "Halden IT: the ERP test environment is not ready"
+note = "Halden IT reports that the ERP test environment is not ready"
 
 [[assumption_report]]
 id = "A1"
 week = 5
 status = "late"
 expected_week = 6
-note = "Halden IT: one more week, the sample invoices are still being anonymised"
+note = "Halden IT needs one more week, the sample invoices are still being anonymised"
 
 [[assumption_report]]
 id = "A1"
@@ -36,7 +36,7 @@ note = "Six UAT testers named by Halden finance operations"
 week = 7
 task = "T04"
 weeks = 5
-reason = "A second integration engineer joins the ERP mapping and takes a week out of the task"
+reason = "One more integration engineer joins the ERP mapping and takes a week out of the task"
 
 [[acceptance]]
 milestone = "M1"
@@ -89,7 +89,7 @@ text = "Raised CR-1 the day the second delay was reported, with the contract ass
 
 [[action]]
 week = 7
-text = "Added a second engineer to the ERP mapping to recover one of the two lost weeks"
+text = "Put one more integration engineer on the ERP mapping to recover one of the two lost weeks"
 
 [[action]]
 week = 8
@@ -101,4 +101,4 @@ text = "Rebuilt the compliance evidence on the bank's own template, which remove
 
 [[action]]
 week = 10
-text = "Moved twelve days of reconciliation hardening behind M3 and into the UAT weeks, because the integration engineers were over capacity for week 11"
+text = "Moved twelve days of reconciliation hardening behind M3 and into the UAT weeks as task T16, because the integration engineers were over capacity for week 11"
