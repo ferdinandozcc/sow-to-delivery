@@ -1,0 +1,68 @@
+# The risk register. What might happen, how likely, what it would cost, and what was done before it did.
+# A risk that happens is linked to what it became. What happened without being on the register is listed too.
+
+[[risk]]
+id = "R1"
+raised_week = 1
+text = "Halden's ERP test environment arrives late"
+owner = "Halden IT"
+probability_pct = 40
+impact_days = 4
+impact_weeks = 2
+mitigation = "A named owner and a date agreed at kickoff, checked every week"
+happened_week = 4
+became = "Assumption A1 missed, then CR-1"
+
+[[risk]]
+id = "R2"
+raised_week = 5
+text = "The bank's settlement files are harder to reconcile than estimated"
+owner = "Integration lead"
+probability_pct = 40
+impact_days = 10
+impact_weeks = 0
+mitigation = "Sample settlement files requested from Oakmere before the feed is built"
+happened_week = 8
+became = "CR-3, at 22 days against the 10 on the register"
+
+[[risk]]
+id = "R3"
+raised_week = 3
+text = "Halden cannot free finance staff for UAT around month end"
+owner = "Halden finance operations"
+probability_pct = 30
+impact_days = 6
+impact_weeks = 1
+mitigation = "UAT rounds planned away from month end, testers named a week early"
+closed_week = 9
+closed_note = "Six testers named in week 9"
+
+[[risk]]
+id = "R4"
+raised_week = 6
+text = "The integration engineers are promised to an internal platform upgrade in weeks 8 to 10"
+owner = "Programme manager"
+probability_pct = 60
+impact_days = 0
+impact_weeks = 1
+mitigation = "Asked the platform team to move its upgrade window"
+closed_week = 8
+closed_note = "Upgrade moved to week 12"
+
+[[risk]]
+id = "R5"
+raised_week = 11
+text = "The first live payments fail at the bank"
+owner = "Go-live lead"
+probability_pct = 20
+impact_days = 8
+impact_weeks = 1
+mitigation = "Go-live rehearsed in the bank's sandbox, with a rollback agreed"
+closed_week = 14
+closed_note = "First live payment settled"
+
+[[surprise]]
+week = 8
+text = "Oakmere's compliance team asked for more evidence on merchant monitoring"
+days = 12
+lesson = "It was not on the register. The bank's evidence template should have been asked for in discovery"

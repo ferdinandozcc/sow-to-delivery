@@ -94,23 +94,34 @@ def snapshot(p, week):
     else:
         effort_rag = "green"
     capacity_rag = "amber" if conflicts else "green"
-    scope_rag = "red" if trace["unauthorised"] else "amber" if any(c["status"] == "waiting" for c in register) else "green"
+    waiting = [c for c in register if c["status"] == "waiting"]
+    scope_rag = "red" if trace["unauthorised"] else "amber" if waiting else "green"
+    client_scope_rag = "amber" if any(c["concerns_client"] for c in waiting) else "green"
     next_ms = open_ms[0] if open_ms else None
     actions = [a for a in p.log.get("action", []) if a["week"] <= week]
     decisions_needed = []
-    for c in register:
-        if c["status"] == "waiting":
-            who = ", ".join(p.roles[r] for r in c["waiting_for"])
-            decisions_needed.append({"what": f"{c['id']}, {c['title']}", "who": who, "since_week": c["raised_week"]})
+    for c in waiting:
+        decisions_needed.append(
+            {
+                "change": c["id"],
+                "what": f"{c['id']}, {c['title']}",
+                "who": ", ".join(p.roles[r] for r in c["waiting_for"]),
+                "since_week": c["raised_week"],
+                # the client's committee is asked only once our own side has done its part
+                "for_client": c["concerns_client"] and c["waiting_for"] == ["steering_committee"],
+            }
+        )
     if mg["rag"] == "red":
         decisions_needed.append(
             {
+                "change": None,
                 "what": "Forecast margin is under the floor",
                 "who": p.roles["delivery_director"],
                 "since_week": money.first_week_below(p, money.RE_ESTIMATE, t["margin_floor_pct"]),
-                "internal": True,
+                "for_client": False,
             }
         )
+    risks = money.risk_register(p, week)
     return {
         "week": week,
         "last_week": p.last_week,
@@ -131,6 +142,7 @@ def snapshot(p, week):
         "conflicts": conflicts,
         "gates": gates(p, week, ms, trace, register),
         "actions": actions,
+        "risks": risks,
         "decisions_needed": decisions_needed,
         "rag": {
             "schedule": schedule_rag,
@@ -138,7 +150,7 @@ def snapshot(p, week):
             "effort": effort_rag,
             "capacity": capacity_rag,
             "margin": mg["rag"],
-            "client_view": worst(schedule_rag, scope_rag),
+            "client_view": worst(schedule_rag, client_scope_rag),
             "internal_view": worst(schedule_rag, scope_rag, effort_rag, capacity_rag, mg["rag"]),
         },
     }

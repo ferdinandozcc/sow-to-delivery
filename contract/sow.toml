@@ -146,12 +146,24 @@ milestone = "M4"
 
 [[deliverable]]
 id = "D8"
-text = "Go-live, two weeks of hypercare and a runbook for Halden's operations team"
+text = "Two rounds of user acceptance testing supported, with the defects found fixed"
+acceptance = "UAT exit signed by Halden's finance director"
+milestone = "M4"
+
+[[deliverable]]
+id = "D9"
+text = "Go-live for the first group of merchants"
+acceptance = "The first live supplier payment settles at Oakmere Bank"
+milestone = "M5"
+
+[[deliverable]]
+id = "D10"
+text = "Two weeks of hypercare and a runbook for Halden's operations team"
 acceptance = "Runbook accepted by Halden's operations lead"
 milestone = "M6"
 
 [[deliverable]]
-id = "D9"
+id = "D11"
 text = "Weekly status report and a steering committee every two weeks"
 acceptance = "Held and minuted"
 

@@ -104,7 +104,7 @@ weeks = 1
 id = "T12"
 name = "Go-live"
 workstream = "uat"
-traces = ["D8"]
+traces = ["D9"]
 milestone = "M5"
 after = ["T11"]
 weeks = 1
@@ -113,16 +113,16 @@ weeks = 1
 id = "T13"
 name = "Hypercare and handover to operations"
 workstream = "uat"
-traces = ["D8"]
+traces = ["D10"]
 milestone = "M6"
 after = ["T12"]
 weeks = 2
 
 [[task]]
 id = "T14"
-name = "Status, steering committee, risks and change control"
+name = "Status, steering committee, risk register and change control"
 workstream = "governance"
-traces = ["D9"]
+traces = ["D11"]
 weeks = 15
 
 [[task]]
@@ -133,3 +133,12 @@ traces = ["CR-2"]
 change = "CR-2"
 after = ["T04"]
 weeks = 2
+
+[[task]]
+id = "T16"
+name = "Reconciliation hardening during UAT"
+workstream = "integration"
+traces = ["D4", "D8"]
+after = ["T06"]
+weeks = 2
+added_week = 10

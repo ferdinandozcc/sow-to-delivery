@@ -1,4 +1,5 @@
 # Change requests. The fee, the margin effect and who must decide are computed, never typed here.
+# partner_cost_eur is what a partner charges us for the change. It is passed through to the client at cost.
 
 [[change]]
 id = "CR-1"
@@ -43,5 +44,6 @@ basis = "X1"
 workstream = "configuration"
 days = 45
 chargeable = true
+partner_cost_eur = 9500
 milestone_weeks = 3
 from_milestone = "M4"

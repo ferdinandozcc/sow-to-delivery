@@ -28,7 +28,7 @@ def table(p):
         (
             "Effort",
             f"{p.contract['sold_days']} days",
-            f"{tot['actual_days']:.0f} days, {tot['change_days']:.0f} of them paid for as a change",
+            f"{tot['forecast_days']:.0f} days, {tot['change_days']:.0f} of them paid for as a change",
         ),
         ("Contract value", f"€{p.contract['fee_eur']:,}", f"€{final['fee_eur']:,.0f}"),
         ("Margin", f"{sold['margin_pct']:.1f}%", f"{final['margin_pct']:.1f}%"),
