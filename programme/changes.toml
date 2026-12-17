@@ -1,0 +1,47 @@
+# Change requests. The fee, the margin effect and who must decide are computed, never typed here.
+
+[[change]]
+id = "CR-1"
+raised_week = 5
+title = "One week of schedule relief for the late ERP test environment"
+origin = "client_dependency"
+basis = "A1"
+workstream = "governance"
+days = 2
+chargeable = false
+milestone_weeks = 1
+from_milestone = "M3"
+
+[[change]]
+id = "CR-2"
+raised_week = 6
+title = "Aged balances report for Halden's finance team"
+origin = "client_request"
+basis = "X2"
+workstream = "change-cr2"
+days = 12
+chargeable = true
+milestone_weeks = 0
+
+[[change]]
+id = "CR-3"
+raised_week = 8
+title = "Reconciliation step for the bank's settlement files"
+origin = "own_estimate"
+basis = "D4"
+workstream = "integration"
+days = 22
+chargeable = false
+milestone_weeks = 0
+
+[[change]]
+id = "CR-4"
+raised_week = 10
+title = "Accounts in pounds sterling for Halden's UK merchants"
+origin = "client_request"
+basis = "X1"
+workstream = "configuration"
+days = 45
+chargeable = true
+milestone_weeks = 3
+from_milestone = "M4"

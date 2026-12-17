@@ -1,0 +1,104 @@
+# What happened, week by week. Facts reported by people, with who reported them.
+
+[[assumption_report]]
+id = "A1"
+week = 4
+status = "late"
+expected_week = 5
+note = "Halden IT: the ERP test environment is not ready"
+
+[[assumption_report]]
+id = "A1"
+week = 5
+status = "late"
+expected_week = 6
+note = "Halden IT: one more week, the sample invoices are still being anonymised"
+
+[[assumption_report]]
+id = "A1"
+week = 6
+status = "met"
+note = "ERP test environment delivered"
+
+[[assumption_report]]
+id = "A3"
+week = 5
+status = "met"
+note = "Oakmere Bank sandbox access granted"
+
+[[assumption_report]]
+id = "A2"
+week = 9
+status = "met"
+note = "Six UAT testers named by Halden finance operations"
+
+[[plan_change]]
+week = 7
+task = "T04"
+weeks = 5
+reason = "A second integration engineer joins the ERP mapping and takes a week out of the task"
+
+[[acceptance]]
+milestone = "M1"
+week = 3
+by = "Ingrid Solberg, finance director, Halden"
+
+[[acceptance]]
+milestone = "M2"
+week = 7
+by = "Pavel Ortega, finance operations lead, Halden"
+
+[[acceptance]]
+milestone = "M3"
+week = 11
+by = "Pavel Ortega, finance operations lead, Halden"
+
+[[acceptance]]
+milestone = "M4"
+week = 13
+by = "Ingrid Solberg, finance director, Halden"
+
+[[acceptance]]
+milestone = "M5"
+week = 14
+by = "Ingrid Solberg, finance director, Halden"
+
+[[acceptance]]
+milestone = "M6"
+week = 16
+by = "Renata Quist, operations lead, Halden"
+
+[[record]]
+id = "bank_compliance_signoff"
+week = 10
+note = "Written sign-off from Oakmere Bank's compliance team"
+
+[[record]]
+id = "operations_owner_named"
+week = 12
+note = "Halden names Renata Quist as owner of the service after go-live"
+
+[[record]]
+id = "runbook_accepted"
+week = 16
+note = "Runbook accepted by Halden's operations lead"
+
+[[action]]
+week = 5
+text = "Raised CR-1 the day the second delay was reported, with the contract assumption it rests on"
+
+[[action]]
+week = 7
+text = "Added a second engineer to the ERP mapping to recover one of the two lost weeks"
+
+[[action]]
+week = 8
+text = "Took the margin forecast to the delivery director the week it crossed the floor, with three options"
+
+[[action]]
+week = 9
+text = "Rebuilt the compliance evidence on the bank's own template, which removed ten days of rework"
+
+[[action]]
+week = 10
+text = "Moved twelve days of reconciliation hardening behind M3 and into the UAT weeks, because the integration engineers were over capacity for week 11"

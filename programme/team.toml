@@ -1,0 +1,52 @@
+# Who does the work, how much of them there is each week, and what else they are promised to.
+
+[[role]]
+id = "architects"
+name = "Solution architects"
+workstreams = ["discovery"]
+capacity_days_per_week = 20
+
+[[role]]
+id = "configuration"
+name = "Configuration analysts"
+workstreams = ["configuration", "change-cr2"]
+capacity_days_per_week = 30
+
+[[role]]
+id = "integration"
+name = "Integration engineers"
+workstreams = ["integration"]
+capacity_days_per_week = 28
+
+[[role]]
+id = "compliance"
+name = "Compliance analysts"
+workstreams = ["compliance"]
+capacity_days_per_week = 12
+
+[[role]]
+id = "data"
+name = "Data engineers"
+workstreams = ["migration"]
+capacity_days_per_week = 22
+
+[[role]]
+id = "test"
+name = "Test and go-live leads"
+workstreams = ["uat"]
+capacity_days_per_week = 16
+
+[[role]]
+id = "pm"
+name = "Programme manager"
+workstreams = ["governance"]
+capacity_days_per_week = 5
+
+[[commitment]]
+role = "integration"
+programme = "Another client's go-live"
+from_week = 8
+to_week = 10
+days_per_week = 8
+released_in_week = 8
+released_note = "Its programme manager agreed to move the go-live support to week 12"

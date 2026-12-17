@@ -1,0 +1,95 @@
+:root{--ink:#142326;--grey:#55676A;--line:#D6DFDC;--bg:#F3F6F5;--white:#fff;--pine:#173F44;--pine2:#2C6A6F;--mark:#E6F36B;--tint:#E3EFED;--green:#1B7848;--green2:#E2F1E8;--amber:#8A5A00;--amber2:#F6ECCF;--red:#B42318;--red2:#FBE5E2;--slate:#4F5F62;--slate2:#EBEFEE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--pine2)}
+header{background:var(--pine);color:#fff}
+header .in{max-width:1180px;margin:0 auto;padding:26px 24px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.01em}
+header p{margin:0;color:#C9DCD8;max-width:660px}
+.notice{font-size:12.5px;background:rgba(255,255,255,.1);border:1px solid #4F7A7E;color:#E3EFED;padding:7px 11px;border-radius:6px;max-width:330px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 40px}
+.clock{position:sticky;top:0;z-index:20;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;box-shadow:0 2px 8px rgba(20,35,38,.06)}
+.clock .wk{font-weight:800;font-size:19px;white-space:nowrap}
+.clock .wk small{display:block;font-weight:500;font-size:12.5px;color:var(--grey)}
+.clock input{width:100%;accent-color:var(--pine)}
+.clock .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--grey);padding:0 2px}
+.clock .views{display:flex;gap:10px}
+.view{font-size:12px;color:var(--grey);text-align:center}
+.view b{display:block}
+.rag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.rag.green{background:var(--green2);color:var(--green)}
+.rag.amber{background:var(--amber2);color:var(--amber)}
+.rag.red{background:var(--red2);color:var(--red)}
+.rag.plain{background:var(--slate2);color:var(--slate)}
+.guide{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.guide .t{font-weight:700;color:var(--pine);margin-right:6px;font-size:14px}
+.guide button{font:inherit;font-size:13.5px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:9px;text-align:left;line-height:1.25}
+.guide button:hover{border-color:var(--pine2);background:#fff}
+.guide button .n{flex:none;background:var(--pine);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.guide button.seen .n{background:var(--mark);color:var(--ink)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:12px}
+nav.tabs a{padding:9px 14px;text-decoration:none;color:var(--grey);font-weight:600;border-radius:7px 7px 0 0;margin-bottom:-2px;border-bottom:2px solid transparent}
+nav.tabs a.on{color:var(--ink);background:var(--white);border:1px solid var(--line);border-bottom:2px solid var(--white)}
+nav.tabs a:focus-visible,.guide button:focus-visible,.clock input:focus-visible{outline:3px solid var(--pine2);outline-offset:2px}
+.tab{display:none;background:var(--white);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:22px 24px 26px}
+.tab.on{display:block}
+.w{display:none}.w.on{display:block}
+h2{margin:0 0 6px;font-size:21px}
+h3{margin:22px 0 6px;font-size:16px}
+.box h3{margin-top:0}
+.lead{margin:0 0 14px;color:#33454A;max-width:900px;font-size:15.5px}
+.note{color:var(--grey);font-size:13.5px;max-width:980px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:150px}
+.card b{display:block;font-size:24px;line-height:1.2}
+.card span{color:var(--grey);font-size:13px}
+.card.red{border-left:4px solid var(--red)}.card.amber{border-left:4px solid var(--amber)}.card.green{border-left:4px solid var(--green)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--grey);font-weight:600;padding:7px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--grey);font-size:12.5px;margin-top:1px}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+.rule{background:var(--tint);border-left:4px solid var(--pine2);padding:9px 14px;border-radius:0 6px 6px 0;margin:8px 0 14px;max-width:980px}
+.rule.red{background:var(--red2);border-left-color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;align-items:start}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box.inside{background:#FBFCFC;border-left:4px solid var(--pine)}
+.box.outside{background:#FBFCFC;border-left:4px solid var(--mark)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--pine);background:var(--tint);padding:1px 8px;border-radius:4px;margin-right:4px;white-space:nowrap}
+.tag.held{background:var(--amber2);color:var(--amber)}
+.gantt{display:grid;gap:3px 0;font-size:13px;margin:8px 0;min-width:820px}
+.gantt .row{display:grid;grid-template-columns:260px repeat(17,1fr);align-items:center}
+.gantt .lab{padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .hd{font-size:11px;color:var(--grey);text-align:center}
+.gantt .hd.now{color:var(--ink);font-weight:800}
+.gantt .bar{height:14px;background:var(--pine2);border-radius:4px;margin:0 1px}
+.gantt .bar.done{background:var(--slate)}
+.gantt .bar.hold{background:repeating-linear-gradient(135deg,var(--amber2),var(--amber2) 5px,#fff 5px,#fff 9px);border:1px solid var(--amber)}
+.gantt .cell{height:20px;display:flex;align-items:center}
+.gantt .cell.now{background:var(--tint)}
+.heat td{text-align:center;font-size:12.5px;padding:6px 4px;border:2px solid #fff}
+.heat td.lab{text-align:left;font-size:14px;white-space:nowrap}
+.heat td.over{outline:2px solid var(--red);outline-offset:-2px;font-weight:800}
+.heat td.future{font-style:italic}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.flow .who{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg);white-space:nowrap}
+.flow .who.yes{background:var(--green2);border-color:var(--green2);color:var(--green);font-weight:700}
+.flow .who.no{background:var(--red2);border-color:var(--red2);color:var(--red);font-weight:700}
+.sheet{border:1px solid var(--line);border-radius:8px;padding:16px 20px;background:#FBFCFC}
+.sheet p{margin:0 0 8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--grey);margin:4px 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--pine);vertical-align:middle;margin-right:6px}
+.legend i.dash{border-top:3px dashed var(--slate)}
+.legend i.floor{border-top:2px dashed var(--red)}
+.legend i.sold{border-top:2px dotted var(--grey)}
+pre{background:var(--pine);color:#EEF5F3;padding:14px 16px;border-radius:8px;overflow-x:auto;font:12.5px/1.5 Consolas,"Courier New",monospace}
+code{font:13px Consolas,"Courier New",monospace;background:var(--slate2);padding:1px 5px;border-radius:4px}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 34px;color:var(--grey);font-size:13px}
+.look{outline:3px solid var(--ink);outline-offset:5px;border-radius:6px;position:relative;scroll-margin:150px;animation:look .9s ease-out 1}
+.look::before{content:attr(data-look);position:absolute;top:-17px;right:14px;background:var(--mark);color:var(--ink);font-size:12.5px;line-height:1;font-weight:700;padding:6px 11px;border-radius:999px;border:2px solid var(--ink);z-index:30;pointer-events:none;white-space:nowrap}
+@keyframes look{from{outline-offset:18px;outline-color:transparent}to{outline-offset:5px;outline-color:var(--ink)}}
+@media (prefers-reduced-motion:reduce){.look{animation:none}}
+@media (max-width:860px){.two{grid-template-columns:1fr}.clock{grid-template-columns:1fr}header .in{align-items:flex-start}}
+.scroll.look,.look .scroll{overflow:visible}

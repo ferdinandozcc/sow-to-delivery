@@ -1,0 +1,182 @@
+# The statement of work, in the form the delivery team works from.
+# Everything in this repository is fictional. Halden, Tallis, Oakmere and Veritrace do not exist.
+
+[contract]
+client = "Halden Trade Supplies"
+vendor = "Tallis"
+title = "Trade accounts and supplier payments for Halden's merchants"
+kind = "fixed fee"
+fee_eur = 420000
+sold_days = 480
+change_rate_eur_per_day = 950
+weeks = 15
+
+[[party]]
+id = "halden"
+name = "Halden Trade Supplies"
+role = "Client. A building-supplies distributor with about 3,000 merchant customers"
+
+[[party]]
+id = "tallis"
+name = "Tallis"
+role = "Vendor. The embedded finance platform being implemented"
+
+[[party]]
+id = "oakmere"
+name = "Oakmere Bank"
+role = "Partner. The licensed bank that holds the accounts and moves the money"
+
+[[party]]
+id = "veritrace"
+name = "Veritrace"
+role = "Partner. Business identity checks on merchants"
+
+[[workstream]]
+id = "discovery"
+name = "Discovery and solution design"
+sold_days = 50
+
+[[workstream]]
+id = "configuration"
+name = "Platform configuration"
+sold_days = 110
+
+[[workstream]]
+id = "integration"
+name = "Integrations with the ERP and the bank"
+sold_days = 140
+
+[[workstream]]
+id = "compliance"
+name = "Compliance and merchant onboarding"
+sold_days = 60
+
+[[workstream]]
+id = "migration"
+name = "Data migration"
+sold_days = 40
+
+[[workstream]]
+id = "uat"
+name = "UAT, go-live and handover"
+sold_days = 50
+
+[[workstream]]
+id = "governance"
+name = "Programme governance"
+sold_days = 30
+
+[[milestone]]
+id = "M1"
+name = "Solution design signed"
+week = 3
+payment_pct = 20
+
+[[milestone]]
+id = "M2"
+name = "Platform configured"
+week = 7
+payment_pct = 20
+
+[[milestone]]
+id = "M3"
+name = "Integrations ready for UAT"
+week = 10
+payment_pct = 20
+
+[[milestone]]
+id = "M4"
+name = "UAT exit"
+week = 12
+payment_pct = 20
+
+[[milestone]]
+id = "M5"
+name = "Go-live"
+week = 13
+payment_pct = 15
+
+[[milestone]]
+id = "M6"
+name = "Handover to operations accepted"
+week = 15
+payment_pct = 5
+
+[[deliverable]]
+id = "D1"
+text = "Solution design covering account types, limits, payment flows and the onboarding journey"
+acceptance = "Signed by Halden's finance director"
+milestone = "M1"
+
+[[deliverable]]
+id = "D2"
+text = "Platform tenant configured with two trade account types and their limits"
+acceptance = "Halden's finance operations lead confirms each account type against the design"
+milestone = "M2"
+
+[[deliverable]]
+id = "D3"
+text = "Merchant onboarding journey configured, with business identity checks"
+acceptance = "Ten test merchants onboarded end to end in the test environment"
+milestone = "M2"
+
+[[deliverable]]
+id = "D4"
+text = "ERP integration that posts invoices and payments both ways, with a daily reconciliation feed"
+acceptance = "A day of sample invoices reconciles to the cent"
+milestone = "M3"
+
+[[deliverable]]
+id = "D5"
+text = "Bank integration for account opening and supplier payments"
+acceptance = "Accounts open and payments settle in the bank's sandbox"
+milestone = "M3"
+
+[[deliverable]]
+id = "D6"
+text = "Onboarding and monitoring controls agreed with the bank"
+acceptance = "Written sign-off from Oakmere Bank's compliance team"
+milestone = "M3"
+
+[[deliverable]]
+id = "D7"
+text = "Migration of merchants and open invoices"
+acceptance = "Dry run and final load reconcile to Halden's ledger"
+milestone = "M4"
+
+[[deliverable]]
+id = "D8"
+text = "Go-live, two weeks of hypercare and a runbook for Halden's operations team"
+acceptance = "Runbook accepted by Halden's operations lead"
+milestone = "M6"
+
+[[deliverable]]
+id = "D9"
+text = "Weekly status report and a steering committee every two weeks"
+acceptance = "Held and minuted"
+
+[[assumption]]
+id = "A1"
+text = "Halden provides an ERP test environment with sample invoices"
+owner = "Halden IT"
+due_week = 4
+
+[[assumption]]
+id = "A2"
+text = "Halden names its UAT testers from finance and operations"
+owner = "Halden finance operations"
+due_week = 10
+
+[[assumption]]
+id = "A3"
+text = "Oakmere Bank provides sandbox access"
+owner = "Oakmere Bank"
+due_week = 5
+
+[[exclusion]]
+id = "X1"
+text = "Accounts in currencies other than the euro"
+
+[[exclusion]]
+id = "X2"
+text = "Custom reports beyond the standard set"
