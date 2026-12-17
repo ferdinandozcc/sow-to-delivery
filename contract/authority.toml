@@ -1,0 +1,25 @@
+# Who may decide what, and the thresholds the programme is judged by.
+# These are set before delivery starts. Nothing the programme produces may edit them.
+
+[commercials]
+# Internal figures. They never appear in anything sent to the client.
+cost_rate_eur_per_day = 520
+partner_costs_eur = 38000
+
+[thresholds]
+margin_floor_pct = 27.0
+margin_watch_pct = 30.0
+effort_watch_pct = 5.0
+effort_breach_pct = 15.0
+milestone_watch_weeks = 1
+milestone_breach_weeks = 2
+
+[authority]
+# A change the programme manager may approve alone: no fee, no milestone moved, and small.
+programme_manager_max_days = 5
+
+[roles]
+programme_manager = "Programme manager"
+account_manager = "Account manager"
+delivery_director = "Delivery director"
+steering_committee = "Steering committee"

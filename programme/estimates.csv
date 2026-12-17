@@ -1,0 +1,18 @@
+week,workstream,remaining_days,note
+3,discovery,0,Design signed
+5,configuration,54,First account type took less than planned
+6,configuration,26,
+7,configuration,0,Configuration accepted
+6,integration,114,ERP environment arrived two weeks late
+6,governance,20,One more week of governance after the schedule relief
+7,integration,96,ERP mapping heavier than estimated
+8,integration,92,Bank settlement files need a reconciliation step nobody estimated
+8,compliance,26,The bank asks for more evidence on merchant monitoring
+9,integration,62,
+9,compliance,10,Evidence pack rebuilt on the bank's own template
+9,migration,44,Open invoices need one more cleaning pass
+10,integration,34,
+11,integration,12,
+12,integration,4,
+12,uat,34,A second UAT round for the reconciliation feed
+13,integration,0,

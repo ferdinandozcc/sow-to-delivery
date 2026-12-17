@@ -1,0 +1,135 @@
+# The delivery plan. Every task names the contract clause it delivers.
+
+[[task]]
+id = "T01"
+name = "Workshops and solution design"
+workstream = "discovery"
+traces = ["D1"]
+milestone = "M1"
+weeks = 3
+
+[[task]]
+id = "T02"
+name = "Tenant, account types and limits"
+workstream = "configuration"
+traces = ["D2"]
+milestone = "M2"
+after = ["T01"]
+weeks = 4
+
+[[task]]
+id = "T03"
+name = "Merchant onboarding journey"
+workstream = "configuration"
+traces = ["D3"]
+milestone = "M2"
+after = ["T01"]
+weeks = 4
+
+[[task]]
+id = "T04"
+name = "ERP integration for invoices and payments"
+workstream = "integration"
+traces = ["D4"]
+milestone = "M3"
+after = ["T01"]
+needs = "A1"
+weeks = 6
+
+[[task]]
+id = "T05"
+name = "Bank integration for accounts and payments"
+workstream = "integration"
+traces = ["D5"]
+milestone = "M3"
+after = ["T01"]
+needs = "A3"
+weeks = 5
+
+[[task]]
+id = "T06"
+name = "Daily reconciliation feed"
+workstream = "integration"
+traces = ["D4"]
+milestone = "M3"
+after = ["T04", "T05"]
+weeks = 1
+
+[[task]]
+id = "T07"
+name = "Onboarding and monitoring controls"
+workstream = "compliance"
+traces = ["D3", "D6"]
+after = ["T01"]
+weeks = 5
+
+[[task]]
+id = "T08"
+name = "Sign-off by the bank's compliance team"
+workstream = "compliance"
+traces = ["D6"]
+milestone = "M3"
+after = ["T07", "T05"]
+weeks = 1
+
+[[task]]
+id = "T09"
+name = "Migration dry run and final load"
+workstream = "migration"
+traces = ["D7"]
+milestone = "M4"
+after = ["T04"]
+weeks = 2
+
+[[task]]
+id = "T10"
+name = "UAT round one with finance and operations"
+workstream = "uat"
+traces = ["D8"]
+milestone = "M4"
+after = ["T06", "T08"]
+needs = "A2"
+weeks = 1
+
+[[task]]
+id = "T11"
+name = "UAT round two and exit"
+workstream = "uat"
+traces = ["D8"]
+milestone = "M4"
+after = ["T10", "T09"]
+weeks = 1
+
+[[task]]
+id = "T12"
+name = "Go-live"
+workstream = "uat"
+traces = ["D8"]
+milestone = "M5"
+after = ["T11"]
+weeks = 1
+
+[[task]]
+id = "T13"
+name = "Hypercare and handover to operations"
+workstream = "uat"
+traces = ["D8"]
+milestone = "M6"
+after = ["T12"]
+weeks = 2
+
+[[task]]
+id = "T14"
+name = "Status, steering committee, risks and change control"
+workstream = "governance"
+traces = ["D9"]
+weeks = 15
+
+[[task]]
+id = "T15"
+name = "Aged balances report for Halden's finance team"
+workstream = "change-cr2"
+traces = ["CR-2"]
+change = "CR-2"
+after = ["T04"]
+weeks = 2

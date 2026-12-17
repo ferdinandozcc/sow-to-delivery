@@ -1,0 +1,24 @@
+[project]
+name = "sow-to-delivery"
+version = "0.1.0"
+description = "From a fixed-fee statement of work to a delivery plan, change control and a weekly margin forecast"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools]
+packages = ["delivery"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"delivery/site.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
