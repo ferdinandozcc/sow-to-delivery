@@ -609,7 +609,7 @@ Cost, margin and capacity stay inside. The client pack is built from a list of a
 <section class="tab" id="learned">{learned(p)}</section>"""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>From a signed contract to a delivered programme</title>
+<title>From a signed contract to a delivered programme</title><meta name="description" content="One fixed-fee programme followed for 16 weeks. Every change routed to whoever can decide it, and margin forecast every week."><meta property="og:type" content="website"><meta property="og:title" content="From signed contract to delivered programme"><meta property="og:description" content="One fixed-fee programme followed for 16 weeks. Every change routed to whoever can decide it, and margin forecast every week."><meta property="og:image" content="https://ferdinandozcc.github.io/sow-to-delivery/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A fixed-fee implementation programme followed week by week, from contract to plan, change control, and effort and margin against what was sold.">
 <style>{css}</style></head><body>
 <header><div class="in"><div><h1>From a signed contract to a delivered programme</h1>
