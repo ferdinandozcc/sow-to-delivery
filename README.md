@@ -1,22 +1,49 @@
-![A short walk through the page](docs/header.gif)
-
 # From a signed contract to a delivered programme
 
-**[Open the live page](https://ferdinandozcc.github.io/sow-to-delivery/)**
+<a href="https://ferdinandozcc.github.io/sow-to-delivery/"><img src="docs/header.gif" alt="A short walk through the page" width="100%"></a>
 
-A fixed-fee implementation is sold as a scope, a set of dates and a number of days. From the day it is signed, three things start to drift. The client is late with something it owes. Somebody asks for a thing that was never in the contract. An estimate turns out to be wrong. Each of them moves a date or eats margin, and the person running the programme is usually the first to know and rarely the one allowed to decide.
+How I would run a fixed-fee implementation so that late clients, extra requests and wrong estimates stay in the open. This repository follows one programme for 16 weeks.
 
-This repository follows one programme for 16 weeks and shows how I'd keep those three things in the open. It answers five questions every week.
+**[▶ Open the live page](https://ferdinandozcc.github.io/sow-to-delivery/)** · move the week at the top and the whole page is recomputed for that week
 
-1. Is everything we sold planned, and is everything planned something we sold?
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/scorecard-dark.svg"><img src="docs/readme/scorecard-light.svg" alt="16 weeks, one fixed-fee programme, five questions answered every week. 31.5% to 28.0% margin, as sold and as delivered, the floor is 27%. Week 8 first warning on margin, week 12 if you wait for the timesheets. 4 changes raised, 3 approved, each by the person allowed to decide." width="100%"></picture>
+
+The programme went live a week after the contract date and gave back three and a half points of margin. The week the client's delay made the date impossible, a change request was on the steering committee's table with the contract clause it rested on. The week the forecast margin crossed the floor, it went to the delivery director with options, four weeks before the timesheets alone would have shown anything.
+
+## How it works
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.svg"><img src="docs/readme/flow-light.svg" alt="From the signed contract to the weekly pack. The contract (fee, days sold, milestones and who decides what), The plan (every task names the clause it delivers), The week (days booked, and days each lead says are left), A change (priced by the rules and sent to who may decide it), Two packs (the client one carries no cost or margin)." width="100%"></picture>
+
+Nobody types a fee, a margin effect or an approver. They follow from the contract. A decision counts only for what it was taken on, and work for a change waits until the change is approved.
+
+## Use it for your programme
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/adapt-dark.svg"><img src="docs/readme/adapt-light.svg" alt="Your contract. One file with the fee, the days sold, the milestones, the assumptions and the exclusions. Your authority limits. Who may decide what, the margin floor and the tolerances, kept apart from the plan they judge. Your programme. Plan, timesheets, estimates of work left, changes and risks, as plain files anyone can read. Your packs. A client pack built from a list of allowed fields, and an internal one with cost, margin and risk." width="100%"></picture>
+
+## Try it
+
+```
+pip install -e ".[dev]"
+python -m delivery check          # the data holds together
+python -m delivery week 8         # the programme as it stood in a week
+python -m pytest -q
+```
+
+The contract is invented. Tallis implements trade accounts and supplier payments for Halden Trade Supplies, with Oakmere Bank holding the money and Veritrace checking the merchants. The companies, the people and every figure are made up. I haven't run this on a live contract. It is how I would set one up, written so the rules can be read and tested.
+
+## The detail
+
+<details><summary><b>The problem, and the five questions it answers every week</b></summary>
+
+A fixed-fee implementation is sold as a scope, a set of dates and a number of days. From the day it is signed, three things start to drift. The client is late with something it owes. Somebody asks for a thing that was never in the contract. An estimate turns out to be wrong. Each of them moves a date or eats margin, and the person running the programme is usually the first to know and rarely the one allowed to decide.\n\n1. Is everything we sold planned, and is everything planned something we sold?
 2. Where are the dates against what the contract says, and whose delay is it?
 3. Who has to decide each change, and what does it do to the fee, the dates and the margin?
 4. What will this cost by the end, and is that still above the margin we are allowed to accept?
 5. What could still go wrong, and how much room is left to absorb it?
 
-The contract is invented. Tallis implements trade accounts and supplier payments for Halden Trade Supplies, with Oakmere Bank holding the money and Veritrace checking the merchants. The companies, the people and every figure are made up. I haven't run this on a live contract. It is how I would set one up, written so the rules can be read and tested.
+</details>
 
-## What happened to this programme
+<details><summary><b>The programme as sold and as it happened</b></summary>
 
 <!-- results:start -->
 | | As sold | What happened |
@@ -28,17 +55,11 @@ The contract is invented. Tallis implements trade accounts and supplier payments
 | Lowest forecast margin | Floor at 27% | 26.6% in week 8 |
 | Changes raised |  | 4, of which 3 approved, 1 deferred |
 | First warning on margin | Week 12, assuming the plan holds | Week 8, from weekly estimates of work left |
-<!-- results:end -->
+<!-- results:end -->\n\nThat table is written by the code from the same data as the page, and a test fails if it is out of date.
 
-That table is written by the code from the same data as the page, and a test fails if it is out of date.
+</details>
 
-The programme went live a week after the contract date and gave back three and a half points of margin. The week the client's delay made the date impossible, a change request was on the steering committee's table with the contract clause it rested on. The week the forecast margin crossed the floor, it went to the delivery director with options, four weeks before the timesheets alone would have shown anything.
-
-## How to read the page
-
-Move the week at the top and the whole page is recomputed for that week. The numbered steps under it walk through the 16 weeks in order, and each one opens the right tab and points at where to look.
-
-## The rules the code holds me to
+<details><summary><b>The rules the code holds me to</b></summary>
 
 Each rule names the code that applies it, and a test fails without it.
 
@@ -50,7 +71,9 @@ Each rule names the code that applies it, and a test fails without it.
 - **A status text may only quote figures the programme computed that week, as that kind of figure.** A percentage has to be a percentage that was computed, and the same for euros, days and weeks. The check can't tell whether two real figures were swapped. `delivery/pack.py::ungrounded`
 - **Nothing in the code writes to `contract/`.** The margin floor, the tolerances and the authority limits are kept there, apart from the plan and the timesheets they judge. `tests/test_built_files.py`
 
-## What failed, and what replaced it
+</details>
+
+<details><summary><b>What failed, and what replaced it</b></summary>
 
 My first forecast of effort at completion took the days sold, or the days booked once they went past. On this data it never crossed the margin floor, and its first sign of trouble came in week 12, when the days were already spent.
 
@@ -58,7 +81,9 @@ It was replaced by a weekly figure from each workstream lead for the days left t
 
 The risk register has its own miss. The reconciliation problem was on it at ten days and cost twenty-two. The bank's request for more compliance evidence was not on it at all. Both are shown on the page as they happened.
 
-## What this does not do
+</details>
+
+<details><summary><b>What this does not do</b></summary>
 
 - It starts from a signed contract. Writing one, or judging whether it was a good deal, is outside it.
 - It forecasts from people's estimates, so a wrong estimate gives a wrong forecast.
@@ -69,7 +94,9 @@ The risk register has its own miss. The reconciliation problem was on it at ten 
 - The status texts come from templates. A language model could draft them through the same check on figures, and none is wired in here.
 - It covers one programme and one client. Several at once need a shared view of people across them, which is what I'd build next.
 
-## Run it
+</details>
+
+<details><summary><b>Run it, and record a decision</b></summary>
 
 ```
 pip install -e ".[dev]"
@@ -87,7 +114,9 @@ python -m delivery decide CR-2 approve --role steering_committee --by "Name, rol
 
 It refuses if that role may not decide that change, or if the week is before the change was raised.
 
-## Where things are
+</details>
+
+<details><summary><b>Where things are</b></summary>
 
 | Path | What it holds |
 |---|---|
@@ -100,6 +129,8 @@ It refuses if that role may not decide that change, or if the week is before the
 | `programme/log.toml` | What was reported each week, from dependencies to acceptances and actions |
 | `programme/team.toml` | Roles, weekly capacity and what they are promised to elsewhere |
 | `delivery/` | The code. `plan.py` for dates, `money.py` for effort, margin and risk, `changes.py`, `capacity.py`, `status.py` for the week, `pack.py` for the two packs, `site.py` for the page |
-| `tools/header.py` | Rebuilds the animation at the top of this file from the built page |
+| `tools/readme_art.py`, `docs/readme/` | The images in this file, drawn from the same data as the page, with a check in CI |\n| `tools/header.py` | Rebuilds the animation at the top of this file from the built page |
 
 The page uses the Schibsted Grotesk typeface, embedded so it looks the same offline. Its SIL Open Font License is in `delivery/fonts/`.
+
+</details>

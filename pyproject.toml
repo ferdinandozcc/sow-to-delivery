@@ -19,6 +19,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "delivery/site.py" = ["E501"]
+"tools/readme_art.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
