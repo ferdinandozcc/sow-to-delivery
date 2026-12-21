@@ -18,3 +18,5 @@ jobs:
         run: python -m delivery check
       - name: The page and the README table are built from the committed data
         run: python -m delivery build --verify
+      - name: The README images are drawn from the committed data
+        run: pip install -r tools/requirements-art.txt && python tools/readme_art.py --check
