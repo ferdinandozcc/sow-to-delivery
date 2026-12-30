@@ -577,12 +577,16 @@ def held():
     """What stands behind the rules, counted from the files themselves."""
     root = HERE.parent
     rules = [ln for ln in (root / "CLAUDE.md").read_text(encoding="utf-8").splitlines() if ln.startswith("- ")]
-    refs = sum(len(re.findall(r"`[^`\s]+\.py(?:::\w+)?`", ln)) for ln in rules)
+    refs = {ref for ln in rules for ref in re.findall(r"`([^`\s]+\.py(?:::\w+)?)`", ln)}
     lists = {}
     for node in ast.parse((root / "tests" / "test_house_rules.py").read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.List) and isinstance(node.targets[0], ast.Name):
             lists[node.targets[0].id] = len(node.value.elts)
-    return {"rules": len(rules), "references": refs, "refused": lists["REFUSED"] + lists["EDITS_REFUSED"], "allowed": lists["ALLOWED"]}
+    missing = [name for name in ("REFUSED", "EDITS_REFUSED", "ALLOWED") if name not in lists]
+    if missing:
+        raise ValueError(f"tests/test_house_rules.py no longer holds the lists {', '.join(missing)} that the page counts.")
+    return {"rules": len(rules), "references": len(refs), "refused": lists["REFUSED"] + lists["EDITS_REFUSED"], "allowed": lists["ALLOWED"],
+            "programme_files": len(list((root / "programme").iterdir()))}
 
 
 def proof(p):
@@ -591,30 +595,33 @@ def proof(p):
     rows = "".join(
         f'<tr><td><b>{h(b["what"])}</b><br><span class="note">{h(b["where"])}</span></td>'
         f'<td><code>{h(b["before"])}</code><br><span class="note">became</span><br><code>{h(b["after"])}</code></td>'
-        f'<td>{h(b["said"])}</td><td>{rag("green", "Caught") if b["caught"] else rag("red", "Missed")}</td></tr>'
-        for b in found
+        f'<td>{h(b["said"])}</td><td>{rag("green", "Caught") if b["caught"] else rag("red", "Not caught")}</td></tr>'
+        for b in sorted(found, key=lambda b: not b["caught"])
     )
     return f"""
 <h2>Break it, and see what the code says</h2>
-<p class="lead">No model is called anywhere in this repository. Code works out every fee, margin effect and approver from the contract
-files. Below, the programme is changed in ways it should not be, and each answer is what the code said when this page was built.</p>
-<div class="cards"><div class="card green"><b>{caught} of {len(found)}</b><span>changes the code caught</span></div>
-<div class="card red"><b>{len(found) - caught}</b><span>it missed, shown below as missed</span></div></div>
+<p class="lead">The code calls no model. It works out every fee, margin effect and required approver from the contract files. Below, the
+programme is changed in ways it should not be, and each answer is what the code said when this page was built.</p>
+<div class="cards"><div class="card green"><b>{caught} of {len(found)}</b><span>caught</span></div>
+<div class="card red"><b>{len(found) - caught}</b><span>where the checks stop</span></div></div>
 <div class="scroll breaks"><table><tr><th>What was changed</th><th>The edit</th><th>What the code said</th><th></th></tr>{rows}</table></div>
-<p class="note">The two it misses are the same kind. The check on a status text reads each figure with its kind and cannot tell what a
-real figure is said of. A person reading the pack is what catches that today.</p>
+<p class="note">Where it stops is the same each time. A status text is checked figure by figure, so the check knows a figure is a real
+figure of its kind, and not what it is said of or which way it points. Time booked without a change's id reads as contract work. Today a
+person reading the pack and the timesheets catches these.</p>
 <div class="two">
   <div class="box"><h3>How the rules are held</h3>
-  <ul><li>{k["rules"]} rules in <code>CLAUDE.md</code>, each ending in the code and tests behind it. A test fails if one of the {k["references"]} references disappears.</li>
-  <li>This repository is built with an AI coding tool. A hook refuses it {k["refused"]} commands and edits in its tests, among them each form of
-  recording a decision that it can read, and lets {k["allowed"]} ordinary ones through.</li>
-  <li>The hook reads a command. It cannot see what a script does, so review of every pull request is what stops a bad change.</li></ul></div>
-  <div class="box"><h3>Not in this repository</h3>
-  <ul><li>A real contract. Every company, person and figure here is invented.</li>
-  <li>A team using it. Nobody has run a programme with this.</li>
-  <li>A scheduled run, a record of runs, or an alert when one is late.</li>
-  <li>What a client would need first, which is an agreement on its data, a named person for each deciding role, and criteria to stop.</li>
-  <li>Anything that calls a model.</li></ul></div>
+  <ul><li>{k["rules"]} rules in <code>CLAUDE.md</code>, each pointing at the code and tests behind it. A test fails if one of the {k["references"]} things they point at disappears.</li>
+  <li>This repository is built with an AI coding tool working under a hook. The hook's tests cover {k["refused"]} refused commands and edits and {k["allowed"]} allowed ones.</li>
+  <li>The hook reads commands and cannot see what a script does. Review of every pull request and a protected main branch are what stop a
+  bad change. The contract files are held that way, since the code takes what they say as given.</li></ul></div>
+  <div class="box"><h3>Run it on your own programme</h3>
+  <ul><li>Two files describe what was signed. <code>contract/sow.toml</code> holds the fee, the days sold, the milestones and the rates.
+  <code>contract/authority.toml</code> holds the margin floor, the tolerances and who may decide what.</li>
+  <li>{k["programme_files"]} files are the programme as it runs, among them the plan, the timesheets, each lead's weekly estimate of the days left, the changes and the decisions.</li>
+  <li>From those the code gives, every week, the forecast against each agreed date, the margin at completion, who has to decide each
+  change, and two status packs from one set of facts.</li>
+  <li>A team would bring its own rate card, its timesheet export and a named person for each deciding role.</li>
+  <li>The contract and every figure on this page are invented.</li></ul></div>
 </div>"""
 
 

@@ -143,7 +143,7 @@ def test_the_code_imports_only_the_standard_library():
 def test_the_readme_says_the_contract_is_invented_and_claims_no_live_use():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "The contract is invented." in readme and "every figure are made up" in readme and "I haven't run this on a live contract" in readme
-    assert "\\n|" not in readme                                # a table row once held a typed backslash and n where a new line belonged
+    assert "\\n" not in readme                                # a table row once held a typed backslash and n where a new line belonged
     for word in ("production-ready", "in production", "battle-tested", "enterprise-grade"):
         assert word not in readme.lower(), word
 
