@@ -92,3 +92,5 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 34px;color:var(--grey);font
 @media (prefers-reduced-motion:reduce){.look{animation:none}}
 @media (max-width:860px){.two{grid-template-columns:1fr}.clock{grid-template-columns:1fr;position:static}header .in{align-items:flex-start}}
 .scroll.look,.look .scroll{overflow:visible}
+
+.breaks td{vertical-align:top}.breaks td:nth-child(2){min-width:230px}.breaks td:nth-child(3){min-width:260px}.breaks code{font-size:12.5px;white-space:normal}

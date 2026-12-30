@@ -1,11 +1,13 @@
-"""The page. It prints what delivery/status.py computed for each week and computes nothing itself."""
+"""The page. It prints what delivery/status.py computed for each week and what delivery/breaks.py found, and computes nothing itself."""
 
+import ast
 import base64
 import json
+import re
 from html import escape as h
 from pathlib import Path
 
-from delivery import changes, money, pack, status
+from delivery import breaks, changes, money, pack, status
 
 HERE = Path(__file__).resolve().parent
 RAG_LABEL = {"green": "On track", "amber": "At risk", "red": "Off track"}
@@ -22,6 +24,7 @@ STEPS = [
     ("packs", "Two packs from one set of facts", ".packs", 8),
     ("week", "How it ended", ".cards", 16),
     ("learned", "Which forecast warned in time", ".compare", None),
+    ("proof", "Break it and see what the code says", ".breaks", None),
 ]
 TABS = [
     ("contract", "Contract to plan"),
@@ -30,6 +33,7 @@ TABS = [
     ("capacity", "Capacity"),
     ("packs", "Steering packs"),
     ("learned", "What I learned"),
+    ("proof", "Break it"),
 ]
 
 
@@ -569,6 +573,51 @@ visible and who decided what to do about it.</p>
 <li>Nothing in the code writes to <code>contract/</code>, where the thresholds and the authority limits are kept. <code>tests/test_built_files.py</code></li></ul>"""
 
 
+def held():
+    """What stands behind the rules, counted from the files themselves."""
+    root = HERE.parent
+    rules = [ln for ln in (root / "CLAUDE.md").read_text(encoding="utf-8").splitlines() if ln.startswith("- ")]
+    refs = sum(len(re.findall(r"`[^`\s]+\.py(?:::\w+)?`", ln)) for ln in rules)
+    lists = {}
+    for node in ast.parse((root / "tests" / "test_house_rules.py").read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.List) and isinstance(node.targets[0], ast.Name):
+            lists[node.targets[0].id] = len(node.value.elts)
+    return {"rules": len(rules), "references": refs, "refused": lists["REFUSED"] + lists["EDITS_REFUSED"], "allowed": lists["ALLOWED"]}
+
+
+def proof(p):
+    found, k = breaks.run(p), held()
+    caught = sum(b["caught"] for b in found)
+    rows = "".join(
+        f'<tr><td><b>{h(b["what"])}</b><br><span class="note">{h(b["where"])}</span></td>'
+        f'<td><code>{h(b["before"])}</code><br><span class="note">became</span><br><code>{h(b["after"])}</code></td>'
+        f'<td>{h(b["said"])}</td><td>{rag("green", "Caught") if b["caught"] else rag("red", "Missed")}</td></tr>'
+        for b in found
+    )
+    return f"""
+<h2>Break it, and see what the code says</h2>
+<p class="lead">No model is called anywhere in this repository. Code works out every fee, margin effect and approver from the contract
+files. Below, the programme is changed in ways it should not be, and each answer is what the code said when this page was built.</p>
+<div class="cards"><div class="card green"><b>{caught} of {len(found)}</b><span>changes the code caught</span></div>
+<div class="card red"><b>{len(found) - caught}</b><span>it missed, shown below as missed</span></div></div>
+<div class="scroll breaks"><table><tr><th>What was changed</th><th>The edit</th><th>What the code said</th><th></th></tr>{rows}</table></div>
+<p class="note">The two it misses are the same kind. The check on a status text reads each figure with its kind and cannot tell what a
+real figure is said of. A person reading the pack is what catches that today.</p>
+<div class="two">
+  <div class="box"><h3>How the rules are held</h3>
+  <ul><li>{k["rules"]} rules in <code>CLAUDE.md</code>, each ending in the code and tests behind it. A test fails if one of the {k["references"]} references disappears.</li>
+  <li>This repository is built with an AI coding tool. A hook refuses it {k["refused"]} commands and edits in its tests, among them each form of
+  recording a decision that it can read, and lets {k["allowed"]} ordinary ones through.</li>
+  <li>The hook reads a command. It cannot see what a script does, so review of every pull request is what stops a bad change.</li></ul></div>
+  <div class="box"><h3>Not in this repository</h3>
+  <ul><li>A real contract. Every company, person and figure here is invented.</li>
+  <li>A team using it. Nobody has run a programme with this.</li>
+  <li>A scheduled run, a record of runs, or an alert when one is late.</li>
+  <li>What a client would need first, which is an agreement on its data, a named person for each deciding role, and criteria to stop.</li>
+  <li>Anything that calls a model.</li></ul></div>
+</div>"""
+
+
 # ---------------------------------------------------------------- page
 
 
@@ -606,7 +655,8 @@ def page(p):
 <p class="lead">The client's steering committee and my own management read the same milestones, dependencies and changes.
 Cost, margin and capacity stay inside. The client pack is built from a list of allowed fields, so they can't slip into it.</p>
 {_per_week(snaps, packs_panel)}</section>
-<section class="tab" id="learned">{learned(p)}</section>"""
+<section class="tab" id="learned">{learned(p)}</section>
+<section class="tab" id="proof">{proof(p)}</section>"""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From a signed contract to a delivered programme</title><meta name="description" content="One fixed-fee programme followed for 16 weeks. Every change routed to whoever can decide it, and margin forecast every week."><meta property="og:type" content="website"><meta property="og:title" content="From signed contract to delivered programme"><meta property="og:description" content="One fixed-fee programme followed for 16 weeks. Every change routed to whoever can decide it, and margin forecast every week."><meta property="og:image" content="https://ferdinandozcc.github.io/sow-to-delivery/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
