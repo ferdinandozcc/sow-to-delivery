@@ -70,7 +70,7 @@ Each rule names the code that applies it, and a test fails without it.
 - **The client pack cannot carry cost, margin, capacity or risk exposure.** It is built from a list of allowed fields. A change we absorb for our own estimate is not in it, and a fee appears only once the account manager has quoted it. `delivery/pack.py::client_facts` `tests/test_packs.py`
 - **A status text may only quote figures the programme computed that week, as that kind of figure.** A percentage has to be a percentage that was computed, and the same for euros, days and weeks. The check can't tell whether two real figures were swapped. `delivery/pack.py::ungrounded`
 - **Nothing in the code writes to `contract/`.** The margin floor, the tolerances and the authority limits are kept there, apart from the plan and the timesheets they judge. `tests/test_built_files.py`
-- **A coding agent works under the same limits.** This repository is built with an AI coding tool. A hook refuses it before it can record a decision or edit the contract, the authority limits or the decisions already recorded. The rules it works by are in [CLAUDE.md](CLAUDE.md), each with the test that holds it. `tools/guard.py::check` `tests/test_house_rules.py`
+- **A coding agent works under the same limits.** This repository is built with an AI coding tool. A hook refuses the forms it can read of recording a decision, merging a pull request, or editing the contract, the authority limits and the decisions already recorded. The rules it works by are in [CLAUDE.md](CLAUDE.md), each with the code and tests that stand behind it. `tools/guard.py::check` `tests/test_house_rules.py`
 
 Asked to run the command that records a decision, the hook answers this and the command does not run.
 
@@ -79,7 +79,7 @@ $ python -m delivery decide CR-2 approve --role steering_committee --by "Name, r
 Refused: a decision on a change is taken by the role allowed to take it, and a pull request is merged by a person (CLAUDE.md). Say in the pull request what should be decided and who decides it.
 ```
 
-A hook is a seatbelt and can be got round by a script. Review of every pull request is what stops a bad change.
+The hook is a seatbelt. It reads a command and cannot see what a script or a patch does. Review of every pull request, and a rule on the main branch that only a person can set, are what stop a bad change.
 
 </details>
 
@@ -140,7 +140,8 @@ It refuses if that role may not decide that change, or if the week is before the
 | `programme/team.toml` | Roles, weekly capacity and what they are promised to elsewhere |
 | `delivery/` | The code. `plan.py` for dates, `money.py` for effort, margin and risk, `changes.py`, `capacity.py`, `status.py` for the week, `pack.py` for the two packs, `site.py` for the page |
 | `CLAUDE.md`, `tools/guard.py`, `.claude/settings.json` | The rules a coding agent works by here, and the hook that refuses what they forbid |
-| `tools/readme_art.py`, `docs/readme/` | The images in this file, drawn from the same data as the page, with a check in CI |\n| `tools/header.py` | Rebuilds the animation at the top of this file from the built page |
+| `tools/readme_art.py`, `docs/readme/` | The images in this file, drawn from the same data as the page, with a check in CI |
+| `tools/header.py` | Rebuilds the animation at the top of this file from the built page |
 
 The page uses the Schibsted Grotesk typeface, embedded so it looks the same offline. Its SIL Open Font License is in `delivery/fonts/`.
 
