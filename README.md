@@ -35,7 +35,9 @@ The contract is invented. Tallis implements trade accounts and supplier payments
 
 <details><summary><b>The problem, and the five questions it answers every week</b></summary>
 
-A fixed-fee implementation is sold as a scope, a set of dates and a number of days. From the day it is signed, three things start to drift. The client is late with something it owes. Somebody asks for a thing that was never in the contract. An estimate turns out to be wrong. Each of them moves a date or eats margin, and the person running the programme is usually the first to know and rarely the one allowed to decide.\n\n1. Is everything we sold planned, and is everything planned something we sold?
+A fixed-fee implementation is sold as a scope, a set of dates and a number of days. From the day it is signed, three things start to drift. The client is late with something it owes. Somebody asks for a thing that was never in the contract. An estimate turns out to be wrong. Each of them moves a date or eats margin, and the person running the programme is usually the first to know and rarely the one allowed to decide.
+
+1. Is everything we sold planned, and is everything planned something we sold?
 2. Where are the dates against what the contract says, and whose delay is it?
 3. Who has to decide each change, and what does it do to the fee, the dates and the margin?
 4. What will this cost by the end, and is that still above the margin we are allowed to accept?
@@ -55,7 +57,9 @@ A fixed-fee implementation is sold as a scope, a set of dates and a number of da
 | Lowest forecast margin | Floor at 27% | 26.6% in week 8 |
 | Changes raised |  | 4, of which 3 approved, 1 deferred |
 | First warning on margin | Week 12, assuming the plan holds | Week 8, from weekly estimates of work left |
-<!-- results:end -->\n\nThat table is written by the code from the same data as the page, and a test fails if it is out of date.
+<!-- results:end -->
+
+That table is written by the code from the same data as the page, and a test fails if it is out of date.
 
 </details>
 
